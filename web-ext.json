@@ -1,0 +1,16 @@
+{
+  "firefox": {
+    "binary": "/snap/firefox/9181/usr/lib/firefox/firefox",
+    "target": "firefox-desktop"
+  },
+  "source_dir": "./src",
+  "artifacts_dir": "./web-ext-artifacts",
+  "manifest_version": 2,
+  "build": {
+    "ignore_files": [
+      "**/*.log",
+      "**/.git/**",
+      "**/node_modules/**"
+    ]
+  }
+}

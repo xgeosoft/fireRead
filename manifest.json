@@ -1,0 +1,48 @@
+{
+  "manifest_version": 2,
+  "name": "AudioReader - Lecture Vocale",
+  "version": "1.0.0",
+  "description": "Extension Firefox de lecture vocale pour les pages web et documents PDF",
+  "permissions": [
+    "activeTab",
+    "storage",
+    "scripting",
+    "notifications",
+    "files"
+  ],
+  "background": {
+    "service_worker": "background.service_worker.js",
+    "scripts": ["background.service_worker.js"]
+  },
+  "icons": {
+    "16": "src/icons/icon16.svg",
+    "48": "src/icons/icon48.svg",
+    "128": "src/icons/icon128.svg"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "title": "AudioReader",
+    "icon": "src/icons/icon16.svg"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "options": {
+    "page": "popup.html",
+    "default_page": true
+  },
+  "keybindings": [
+    {
+      "command": "ar-activate",
+      "description": "Activer AudioReader"
+    },
+    {
+      "command": "ar-speak",
+      "description": "Lancer la lecture (lecture vocale)"
+    }
+  ]
+}

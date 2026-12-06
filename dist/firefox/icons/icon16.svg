@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none">
+  <!-- Background circle with gradient -->
+  <circle cx="8" cy="8" r="3" fill="#0f3460"/>
+  <!-- Play triangle -->
+  <path d="M4 8 L12 6 L12 10 Z" fill="#fff"/>
+</svg>

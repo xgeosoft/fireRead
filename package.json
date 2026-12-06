@@ -1,0 +1,26 @@
+{
+  "name": "audioreader-lecture-vocale",
+  "version": "1.0.0",
+  "description": "Extension Firefox de lecture vocale pour les pages web et documents PDF (Manifest V2)",
+  "main": "src/manifest.json",
+  "keywords": [
+    "firefox-extension",
+    "voice-reader",
+    "text-to-speech",
+    "pdf-reader"
+  ],
+  "scripts": {
+    "build": "node build.py --target firefox",
+    "test": "web-ext run --start-url 'about:blank'",
+    "lint": "web-ext lint",
+    "watch": "web-ext run --reload",
+    "package": "web-ext build"
+  },
+  "devDependencies": {
+    "@types/jest": "^30.0.0",
+    "jest": "^30.5.2",
+    "jest-environment-jsdom": "^30.5.2",
+    "ts-jest": "^29.4.15",
+    "web-ext": "^2.0.0"
+  }
+}

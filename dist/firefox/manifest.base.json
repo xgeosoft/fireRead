@@ -1,0 +1,24 @@
+{
+  "name": "AudioReader - Lecture Vocale",
+  "version": "1.0.0",
+  "description": "Extension Firefox de lecture vocale pour les pages web et documents PDF",
+  "manifest_version": 3,
+  "id": "audioreader-lecture-vocale@1.0.0",
+  "x_background": "service_worker",
+  "x_gecko_id": "audioreader-lecture-vocale@1.0.0",
+  "permissions": [
+    "activeTab"
+  ],
+  "host_permissions": [
+    "*",
+    "*://*/*"
+  ],
+  "data_collection_permissions": {
+    "localStorage": {
+      "description": "Stockage des preferences de lecture vocale (voix, vitesse, ton, volume)"
+    }
+  },
+  "background": {
+    "service_worker": "background.service_worker.js"
+  }
+}
