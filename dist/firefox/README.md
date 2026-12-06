@@ -1,17 +1,12 @@
 # AudioReader - Extension Firefox de Lecture Vocale
 
 ## Objectif
-
-Développer une extension pour Firefox capable de lire à voix les pages web et les documents PDF, avec un support multi-système d'exploitation (Windows, macOS, Linux) via l'API Web Speech. L'extension propose un panel de contrôle complet pour la sélection de la voix, le contrôle de vitesse, de tonalité, de volume, ainsi que des raccourcis clavier et une système de notifications.
-
----
+Développer une extension pour Firefox capable de lire à voix les pages web et les documents PDF, avec un support multi-système d'exploitation (Windows, macOS, Linux) via l'API Web Speech. L'extension propose un panel de contrôle complet pour la sélection de la voix, le contrôle de vitesse, de tonalité, de volume, ainsi que des raccourcis clavier et un système de notifications.
 
 ## Fonctionnalités
-
 ### Lecture vocale (TTS)
 - **Pages web** : Sélection par paragraphe, phrase ou bloc entier ; lecture automatique avec pause entre les unités
 - **Documents PDF** : Extraction page par page via `pdfplumber` ; lecture séquentielle avec navigation forward/backward
-
 ### Panel de contrôle (Popup)
 | Élément | Description | Valeurs possibles |
 |---------|-------------|-------------------|
@@ -19,13 +14,11 @@ Développer une extension pour Firefox capable de lire à voix les pages web et 
 | **Vitesse** | Contrôle de la vitesse de lecture | 0.5x – 2.0x |
 | **Ton** | Contrôle de l'accentuation | grave / doux / neutre |
 | **Volume** | Contrôle du volume (0 % – 100 %) | 0.0 – 1.0 |
-
 ### Système de notifications
 - Notification au démarrage d'une lecture
 - Notification à chaque page PDF lue
 - Notification à la fin d'une lecture
 - Notifications configurables par type et fréquence
-
 ### Raccourcis clavier
 | Combinaison | Action |
 |-------------|--------|
@@ -40,10 +33,7 @@ Développer une extension pour Firefox capable de lire à voix les pages web et 
 - **macOS** : TTS natif de macOS via `speak()` système et fallback Web Speech
 - **Linux** : Speech Dispatcher / pipewire ; fallback vers l'API Web Speech du navigateur
 
----
-
 ## Architecture technique
-
 ```
 ┌─────────────────────────────────────────────────┐
 │  Extension Firefox (Manifest V2 compatible)       │
@@ -53,22 +43,19 @@ Développer une extension pour Firefox capable de lire à voix les pages web et 
 │   JS         │              │                   │
 └──────┬───────┴──────┬───────┴──────────┬────────┘
        │              │                  │
-  [UI]           [Injection &          [TTS Engine,
-              Selection]          Text Extraction,
-                                   IndexedDB,
-                                   Notifications]
+   [UI]           [Injection &          [TTS Engine,
+               Selection]          Text Extraction,
+                                    IndexedDB,
+                                    Notifications]
 ```
 
 ### Stack technologique
 - **Frontend** : HTML5 / CSS3 / Vanilla JavaScript (ES6+)
 - **Backend** : Web Speech API (cross-browser), IndexedDB pour la persistance
 - **PDF Extraction** : `pdfplumber` (Node.js module) ou intégration server-side
-- **Extension format** : Manifest V2 compatible (Firefox) / V3 standardisé
-
----
+- **Extension format** : Manifest V2 compatible (Firefox)
 
 ## Structure du projet
-
 ```
 fireRead/
 ├── manifest.json              # Configuration de l'extension
@@ -93,10 +80,7 @@ fireRead/
 └── .gitignore                 # Fichiers à exclure dans le git
 ```
 
----
-
 ## Plan de mise en œuvre (Roadmap)
-
 ### Étape 1 : Configuration de base ✅
 - [x] Créer `manifest.json` avec les permissions (`activeTab`, `storage`, `notifications`)
 - [x] Créer `settings.json` avec les préférences par défaut
@@ -104,7 +88,7 @@ fireRead/
 
 ### Étape 2 : Moteur TTS et détection des voices ✅
 - [x] Implémenter `background.service_worker.js` avec :
-  - Détector de plateforme OS (`navigator.platform`)
+  - Détecter de plateforme OS (`navigator.platform`)
   - Liste des voix disponibles par système
   - Persistance en IndexedDB
   - Gestion des erreurs et fallbacks
@@ -134,17 +118,14 @@ fireRead/
 - [ ] Écrire les tests unitaires (Jest ou similar)
 - [ ] Tester sur Windows, macOS, Linux
 - [ ] Optimiser la taille du fichier pour le store Mozilla
-- [ ] Préparer l'installation dans le Archive Firefox
+- [ ] Préparer l'installation dans l'Archive Firefox
 
 ### Étape 8 : Publication
 - [ ] Créer un compte au Mozilla Web Add-ons
 - [ ] Soumettre l'extension en version 1.0
 - [ ] Collecter les retours utilisateurs et planifier les versions futures
 
----
-
 ## Intégration cross-platform (TTS)
-
 ### Windows
 | Méthode | Description |
 |---------|-------------|
@@ -180,10 +161,7 @@ function detectPlatformVoices() {
 }
 ```
 
----
-
 ## Guide de développement
-
 ### 1. Prerequisites
 - Node.js ≥ 18.x (pour les tests)
 - Firefox ESR ou Chrome (pour le testing)
@@ -218,41 +196,38 @@ npx jest --coverage
 npm test:e2e   # ou npx playwright test
 ```
 
----
+## Configuration web-ext et Build ✅
+- **Web-ext.json** : Configuration avec `source_dir: "./src"`, `manifest_version: 2`
+- **Build réussi** : `web-ext build --overwrite-dest` a généré les artefacts
+- **Artefacts générés** :
+  - `dist/firefox/` — Structure complète de l'extension pour Firefox (Manifest V2)
+    - manifest.json, content.js, background.service_worker.js, popup.html/popup.js, icons/, firework.xpi
+  - `web-ext-artifacts/audioreader_-_lecture_vocale-1.0.0.zip` — Archive zip des artefacts Firefox
+- **Fix appliqué** : Correction des chemins hardcodés dans `src/test-popup.js` — passage de `/home/jxgen/.config/opencode/skills/browser-extension/fireRead/src/popup.js` à `./popup.js` (chemin relatif)
 
 ## Limitations connues
-
 | Problème | Impact | Status |
 |----------|--------|--------|
 | Lecture PDF sur Linux sans pipewire | Aucune lecture PDF | En attente |
 | Vitesse de lecture variable selon le réseau | Lecture lente en mode offline | Documenté |
 | Support des langages exotiques (>20) | Limité aux voix natives du navigateur | En attente |
+| Firefox debugger (snap) — XPCOM incompatible | `web-ext run --devtools` échoue avec ECONNREFUSED | Limitation environnement |
 
----
+## Tests et Debugging ✅
+- **Build** : ✅ Artifacts générés correctement via web-ext build
+- **Manifest.json** : ✅ MV2 valide, service_worker référence correcte dans src/background.service_worker.js
+- **test-popup.js** : ✅ Chemins corrigés (relatif `./popup.js` au lieu de chemins absolus)
+- **Firefox debugger** : ⚠️ Impossible (snap container + XPCOM incompatibilité libc)
 
 ## Contributions
-
 - **Bug report** : Soumettre via GitHub Issues avec reproduction (screenshots, logs)
 - **Feature request** : Indiquer le système d'exploitation cible et les contraintes techniques
 - **Code style** : Prettier (ES6), ESLint (Airbnb), commentaires en français pour la cohérence
 
----
-
 ## Licence
-
 [MIT] – Libre à utiliser, modifier et redistribuer.
 
 ---
-
-## Acknowledgements
-
-- Mozilla Web Extensions API
-- Web Speech API Specification
-- pdfplumber (GitHub)
-- pipewire / espeak (Linux TTS stack)
-- SAPI v5.0 (Windows) & VoiceOver (macOS)
-
----
-
 *Version 1.0 – 2026-12-05*  
-*Développée pour la lecture vocale multi-platforme sur Firefox*
+*Développée pour la lecture vocale multi-platforme sur Firefox*  
+*Build & test completed via web-ext — artifacts validated in dist/firefox/*

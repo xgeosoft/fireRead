@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AudioReader - Contrôle</title>
+  <style>
+    :root {
+      --bg-color: #1a1a2e;
+      --card-bg: #16213e;
+      --accent-blue: #0f3460;
+      --accent-green: #2a9d8f;
+      --accent-orange: #e94560;
+      --text-primary: #ffffff;
+      --text-secondary: #b0bec5;
+      --border-color: #2a3d5c;
+      --radius: 8px;
+      --shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-primary);
+      width: 320px;
+      padding: 16px;
+      min-height: 480px;
+    }
+
+    .header { text-align: center; margin-bottom: 16px; }
+
+    .header h1 {
+      font-size: 1.2rem; color: var(--accent-green);
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      margin-bottom: 4px;
+    }
+    .header h1 svg { width: 20px; height: 20px; }
+
+    .header p { font-size: 0.75rem; color: var(--text-secondary); }
+
+    .card {
+      background-color: var(--card-bg); border: 1px solid var(--border-color);
+      border-radius: var(--radius); padding: 12px; margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+    .card h2 {
+      font-size: 0.85rem; color: var(--text-secondary);
+      text-transform: uppercase; letter-spacing: 0.5px;
+      margin-bottom: 10px; padding-bottom: 6px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .voice-selector { display: flex; flex-direction: column; gap: 8px; }
+
+    .voice-option {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 12px; background-color: var(--bg-color);
+      border-radius: var(--radius); cursor: pointer; transition: all 0.2s ease;
+      border: none; width: 100%; text-align: left; font-size: 0.9rem;
+    }
+    .voice-option:hover { background-color: var(--accent-blue); }
+    .voice-option.selected {
+      background-color: var(--accent-green); color: white;
+      box-shadow: 0 2px 8px rgba(42, 157, 143, 0.3);
+    }
+
+    .voice-option .label { display: flex; align-items: center; gap: 8px; }
+    .voice-option .icon { width: 24px; height: 24px; color: var(--text-secondary); }
+    .voice-option.selected .icon { color: white; }
+    .voice-option .label span { font-size: 0.85rem; }
+
+    .voice-status {
+      font-size: 0.75rem; padding: 4px 8px; border-radius: 12px;
+      background-color: var(--accent-blue);
+    }
+    .voice-status.available { color: var(--accent-green); }
+    .voice-status.unavailable { color: var(--accent-orange); }
+
+    .slider-group { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+
+    .slider-group label { font-size: 0.9rem; min-width: 70px; text-align: right; color: var(--text-secondary); }
+    .slider-group input[type="range"] {
+      flex: 1; accent-color: var(--accent-green);
+      -webkit-appearance: none; appearance: none; height: 6px;
+      background-color: var(--border-color); border-radius: 3px; outline: none;
+    }
+    .slider-group input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none; width: 16px; height: 16px;
+      background-color: var(--accent-green); border-radius: 50%; cursor: pointer;
+      box-shadow: 0 2px 6px rgba(42, 157, 143, 0.4);
+    }
+    .slider-group input[type="range"]::-moz-range-thumb {
+      width: 16px; height: 16px; background-color: var(--accent-green);
+      border-radius: 50%; cursor: pointer; box-shadow: 0 2px 6px rgba(42, 157, 143, 0.4);
+    }
+
+    .slider-value { font-size: 0.85rem; color: var(--accent-green); min-width: 40px; text-align: center; font-weight: bold; }
+
+    .tone-selector { display: flex; gap: 6px; }
+    .tone-option {
+      flex: 1; padding: 8px 4px; background-color: var(--bg-color);
+      border-radius: var(--radius); cursor: pointer; font-size: 0.8rem; text-align: center; transition: all 0.2s ease;
+    }
+    .tone-option:hover { background-color: var(--accent-blue); }
+    .tone-option.selected { background-color: var(--accent-green); color: white; font-weight: bold; }
+
+    .volume-display { display: flex; align-items: center; gap: 10px; margin-top: 6px; padding-top: 8px; border-top: 1px solid var(--border-color); }
+    .volume-display svg { width: 20px; height: 20px; color: var(--text-secondary); }
+
+    .volume-bar-container { flex: 1; background-color: var(--bg-color); border-radius: 4px; height: 6px; overflow: hidden; }
+    .volume-bar-fill { height: 100%; width: 80%; background-color: var(--accent-green); transition: width 0.3s ease; }
+
+    .status-area { display: flex; align-items: center; gap: 10px; padding: 12px; background-color: var(--bg-color); border-radius: var(--radius); }
+    .status-dot { width: 12px; height: 12px; border-radius: 50%; transition: all 0.3s ease; }
+    .status-dot.idle { background-color: var(--text-secondary); opacity: 0.6; }
+    .status-dot.reading { background-color: var(--accent-green); box-shadow: 0 0 8px rgba(42, 157, 143, 0.5); }
+    .status-text { font-size: 0.85rem; color: var(--text-secondary); }
+
+    .platform-badge {
+      display: inline-block; padding: 4px 10px; background-color: var(--bg-color);
+      border-radius: 20px; font-size: 0.75rem; color: var(--text-secondary);
+    }
+    .platform-badge::after { content: ''; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background-color: var(--accent-green); margin-left: 4px; vertical-align: middle; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 10px 16px; background-color: var(--accent-green); color: white; border: none;
+      border-radius: var(--radius); cursor: pointer; font-size: 0.9rem; transition: all 0.2s ease;
+    }
+    .btn:hover { background-color: #35a89d; }
+    .btn:disabled { background-color: var(--border-color); cursor: not-allowed; }
+    .btn svg { width: 16px; height: 16px; }
+
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg-color); }
+    ::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 3px; }
+
+    .btn-group { display: flex; gap: 6px; margin-top: 8px; }
+    .btn-sm { padding: 6px 12px; font-size: 0.8rem; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>
+      <svg viewBox="0 0 24 24" fill="currentColor">
+        <path d="M8.29 5.76c-.32-1.52-1.72-2.16-3.28-2.16S4.71 5.65 4.71 7.1s1.1 1.35 1.1 1.35c0 .98-.38 1.94-.38 1.94s1.82 3.02 3.28 3.02c1.56 0 2.94-1.17 2.94-2.73c0-1.14-.16-2.05-.38-2.94z"/>
+        <path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z"/>
+      </svg>
+      AudioReader
+    </h1>
+    <p id="platform-badge" class="platform-badge">Détection en cours...</p>
+  </div>
+
+  <div class="card">
+    <h2>Voix</h2>
+    <div id="voice-selector" class="voice-selector"></div>
+    <div id="no-voices" style="display:none; padding:10px; font-size:0.8rem; color:var(--accent-orange); text-align:center;">
+      Aucune voix détectée<br><small>Déployez un moteur TTS (Speech Dispatcher, etc.)</small>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Vitesse de lecture</h2>
+    <div class="slider-group">
+      <label id="speed-label">1.0x</label>
+      <input type="range" id="speed-slider" min="0.5" max="2.0" step="0.1" value="1.0"/>
+      <span class="slider-value">1.0x</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Ton</h2>
+    <div class="tone-selector" id="tone-selector"></div>
+  </div>
+
+  <div class="card">
+    <h2>Volume</h2>
+    <div class="slider-group">
+      <label id="volume-label">80%</label>
+      <input type="range" id="volume-slider" min="0.1" max="1.0" step="0.1" value="0.8"/>
+      <div class="volume-bar-container">
+        <div class="volume-bar-fill" id="volume-bar"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="btn-group">
+    <button class="btn btn-sm" id="pause-btn" disabled><svg viewBox="0 0 24 24" fill="currentColor"><path d="M18 6v12H6v-12h12z"/></svg>Arrêter</button>
+    <button class="btn btn-sm" id="next-btn" disabled><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5l5 5 5-5zM18 9l-5 5-5-5z"/></svg>Suivant</button>
+    <button class="btn btn-sm" id="prev-btn" disabled><svg viewBox="0 0 24 24" fill="currentColor"><path d="M18 9l-5-5 5-5zM7 15l5-5-5 5z"/></svg>Prév.</button>
+  </div>
+
+  <div class="status-area">
+    <div id="status-dot" class="status-dot idle"></div>
+    <span id="status-text" class="status-text">Prêt</span>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

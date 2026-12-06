@@ -19,7 +19,7 @@
     "128": "icons/icon128.svg"
   },
   "action": {
-    "default_popup": "popup/popup.html",
+    "default_popup": "popup.html",
     "title": "AudioReader",
     "icon": "icons/icon16.svg"
   },
@@ -35,7 +35,7 @@
     }
   ],
   "options": {
-    "page": "popup/popup.html",
+    "page": "popup.html",
     "default_page": true
   }
 }
